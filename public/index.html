@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fdf6ec" />
+  <title>Family Fall Trip Vote · Oct 9–12, 2026</title>
+  <meta name="description" content="Family vote for our fall break trip — pick from Las Vegas/Grand Canyon, Arizona, Shenandoah, DC, Cruise, or Clearwater FL." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ───────────── HERO ───────────── -->
+  <header class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="hero-pill" data-i18n="trip_dates">🗓️  Fri Oct 9 – Mon Oct 12, 2026</span>
+        <button id="lang-toggle" class="lang-btn" type="button" data-i18n="lang_toggle">中文</button>
+      </div>
+      <h1 class="hero-title" data-i18n="site_title">Family Fall Trip Vote</h1>
+      <p class="hero-subtitle" data-i18n="site_subtitle">Pick our destination — Oct 9–12, 2026</p>
+      <p class="hero-origin">📍 <span data-i18n="origin_label">Departing from West Chester, PA</span></p>
+    </div>
+  </header>
+
+  <!-- ───────────── AUTH PANEL (always visible at top) ───────────── -->
+  <section id="auth-panel" class="auth-panel">
+
+    <!-- Logged-OUT view -->
+    <div id="auth-out" class="card auth-card">
+      <div class="auth-text">
+        <h2 data-i18n="auth_heading">Vote with your personal link</h2>
+        <p class="muted" data-i18n="auth_blurb">Open the link I texted you (the page will fill in your code) and add the password I sent. 3 families × 2 voters = 6 picks total.</p>
+      </div>
+      <form id="auth-form" autocomplete="off" novalidate>
+        <label>
+          <span data-i18n="code_label">Your personal code</span>
+          <input id="auth-code" type="text"
+                 data-i18n-ph="code_placeholder"
+                 placeholder="MAPLE-A-D8H4-2026"
+                 spellcheck="false" autocapitalize="characters" autocorrect="off"
+                 required />
+        </label>
+        <label>
+          <span data-i18n="password_label">Password</span>
+          <input id="auth-pw" type="password"
+                 data-i18n-ph="password_ph"
+                 placeholder="Sent separately in DM"
+                 autocomplete="off"
+                 required />
+        </label>
+        <button type="submit" class="primary-btn" data-i18n="code_submit">Unlock voting →</button>
+      </form>
+      <p id="auth-error" class="error" hidden></p>
+      <p class="auth-hint muted" data-i18n="auth_anonymous">👀 Browse mode — vote button won't let you click until you sign in.</p>
+    </div>
+
+    <!-- Logged-IN view -->
+    <div id="auth-in" class="auth-pill" hidden>
+      <span class="dot ok"></span>
+      <span data-i18n="code_ok_prefix">Voting as</span>
+      <strong id="voter-label">…</strong>
+      <span class="muted">·</span>
+      <span class="muted" id="family-label">…</span>
+      <button id="signout-btn" class="ghost-btn" type="button" data-i18n="sign_out">Sign out</button>
+    </div>
+
+    <!-- Voted notice -->
+    <div id="voted-banner" class="voted-banner" hidden>
+      <div>
+        <strong data-i18n="voted_banner_title">You've already voted</strong>
+        <span class="dot">·</span>
+        <span data-i18n="voted_banner_body">You picked</span>
+        <em id="voted-name">…</em>
+      </div>
+      <button id="voted-change" class="ghost-btn" type="button" data-i18n="voted_change">Change my vote</button>
+    </div>
+  </section>
+
+  <!-- ───────────── DESTINATIONS (visible to everyone) ───────────── -->
+  <main id="app">
+    <section class="overview">
+      <h2 class="section-h" data-i18n="overview_title">All 6 destinations at a glance</h2>
+      <p class="muted" data-i18n="overview_blurb">Hover or tap a marker to focus that card below.</p>
+      <div id="overview-map" class="overview-map" aria-label="Trip overview map"></div>
+
+      <h3 class="section-h" data-i18n="compare_title">Quick compare — Oct 9–12 averages</h3>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th data-i18n="th_destination">Destination</th>
+              <th data-i18n="th_travel">Travel from PA</th>
+              <th data-i18n="th_high">Avg high</th>
+              <th data-i18n="th_low">Avg low</th>
+              <th data-i18n="th_rain">Oct rain</th>
+              <th data-i18n="th_budget">Family-of-4 est.</th>
+            </tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="destinations" class="destinations"></section>
+
+    <footer class="foot">
+      <p class="muted">
+        Made for the families ·
+        <a href="/results.html">Results page</a> ·
+        <a href="/admin.html">Admin</a>
+      </p>
+    </footer>
+  </main>
+
+  <!-- ───────────── VOTE MODAL ───────────── -->
+  <div id="vote-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <h3 id="vm-title" data-i18n="vote_modal_title">Confirm your vote</h3>
+      <p>
+        <span data-i18n="vote_modal_body">You're voting for</span>
+        <strong id="vm-dest">…</strong>
+      </p>
+      <label>
+        <span data-i18n="voter_name_label">Your name (shown on results)</span>
+        <input id="vm-name" type="text" data-i18n-ph="voter_name_ph" maxlength="40" />
+      </label>
+      <label>
+        <span data-i18n="comment_label">One line for the group (optional)</span>
+        <textarea id="vm-comment" rows="2" data-i18n-ph="comment_ph" maxlength="240"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close-modal data-i18n="cancel">Cancel</button>
+        <button id="vm-confirm" class="primary-btn" type="button" data-i18n="confirm_vote">Confirm vote</button>
+      </div>
+      <p id="vm-error" class="error" hidden></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- ───────────── DESTINATION-CARD TEMPLATE ───────────── -->
+  <template id="dest-card-tpl">
+    <article class="dest-card" data-id="">
+      <div class="dest-banner">
+        <span class="dest-emoji"></span>
+        <div class="dest-banner-text">
+          <h2 class="dest-name"></h2>
+          <p class="dest-tagline"></p>
+        </div>
+      </div>
+
+      <div class="dest-stats">
+        <span class="stat stat-travel"></span>
+        <span class="stat stat-flight" hidden></span>
+        <span class="stat stat-drive"  hidden></span>
+        <span class="stat stat-cost"></span>
+        <span class="stat stat-weather"></span>
+      </div>
+
+      <div class="dest-grid">
+        <div class="dest-map-col">
+          <div class="dest-mini-map" aria-label="Mini map"></div>
+          <div class="dest-travel-detail"></div>
+        </div>
+        <div class="dest-activities">
+          <h4 class="activities-h" data-i18n="activities_section">What to do</h4>
+          <div class="persona-block" data-persona="adults">
+            <h5><span class="persona-icon">🧑‍🤝‍🧑</span><span data-i18n="persona_adults">Adults</span></h5>
+            <ul class="act-list"></ul>
+          </div>
+          <div class="persona-block" data-persona="girl8">
+            <h5><span class="persona-icon">👧</span><span data-i18n="persona_girl8">8-year-old</span></h5>
+            <ul class="act-list"></ul>
+          </div>
+          <div class="persona-block" data-persona="toddlers">
+            <h5><span class="persona-icon">🧒</span><span data-i18n="persona_toddlers">3 & 4½-year-olds</span></h5>
+            <ul class="act-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="dest-climate">
+        <h4 data-i18n="weather_section">Weather (historical Oct normals)</h4>
+        <div class="chart-wrap">
+          <canvas class="climate-chart"></canvas>
+        </div>
+        <p class="pack-line"></p>
+      </div>
+
+      <div class="dest-cost">
+        <h4 data-i18n="cost_section">Estimated cost</h4>
+        <div class="cost-grid">
+          <div class="cost-cell cost-flight" hidden>
+            <span class="cost-label" data-i18n="flight_per_person">Flight (per person, RT)</span>
+            <span class="cost-val"></span>
+          </div>
+          <div class="cost-cell cost-hotel">
+            <span class="cost-label" data-i18n="hotel_per_night">Hotel per night</span>
+            <span class="cost-val"></span>
+          </div>
+          <div class="cost-cell cost-total">
+            <span class="cost-label" data-i18n="family4_total">Family of 4, full trip</span>
+            <span class="cost-val"></span>
+          </div>
+        </div>
+        <ul class="hotel-examples"></ul>
+        <p class="cost-disclaimer muted" data-i18n="cost_disclaimer"></p>
+      </div>
+
+      <div class="dest-callouts"></div>
+
+      <div class="dest-vote-row">
+        <button class="primary-btn vote-btn" type="button">
+          <span class="vote-btn-default" data-i18n="vote_button">Vote for this 💛</span>
+          <span class="vote-btn-current" hidden data-i18n="vote_change_button">Switch my vote here</span>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/destinations.js"></script>
+  <script src="/js/climate.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

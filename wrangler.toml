@@ -1,0 +1,12 @@
+name = "family-fall-trip-vote"
+compatibility_date = "2026-05-01"
+pages_build_output_dir = "public"
+
+# Replace database_id with the value returned by `npm run db:create`
+[[d1_databases]]
+binding = "DB"
+database_name = "family_vote_db"
+database_id = "a63fd751-3355-4435-ae45-5d39e592321b"
+
+# Secrets (ADMIN_PASSWORD) are set with `wrangler pages secret put ADMIN_PASSWORD`.
+# No public [vars] needed — destination/trip data lives in /public/js/destinations.js.

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Family Fall Trip Vote</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="admin-body">
+
+  <header class="hero hero-compact">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="hero-pill">🛠️  Admin</span>
+        <button id="lang-toggle" class="lang-btn" type="button" data-i18n="lang_toggle">中文</button>
+      </div>
+      <h1 class="hero-title" data-i18n="admin_title">Admin dashboard</h1>
+    </div>
+  </header>
+
+  <section id="admin-gate" class="auth-panel">
+    <div class="card auth-card" style="max-width:480px">
+      <h2 data-i18n="admin_login">Sign in</h2>
+      <form id="admin-login-form" autocomplete="off">
+        <input id="admin-pw" type="password" data-i18n-ph="admin_pw" placeholder="Admin password" autocomplete="current-password" required />
+        <button type="submit" class="primary-btn" data-i18n="admin_signin">Sign in</button>
+      </form>
+      <p id="admin-error" class="error" hidden data-i18n="admin_unauth">Wrong password.</p>
+    </div>
+  </section>
+
+  <main id="admin-app" hidden>
+    <div class="admin-bar">
+      <span id="admin-status" class="badge"></span>
+      <button id="admin-signout" class="ghost-btn" data-i18n="admin_signout">Sign out</button>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="admin_summary">Tally</h2>
+      <div class="admin-summary">
+        <div class="chart-wrap"><canvas id="admin-chart"></canvas></div>
+        <ul id="admin-summary-list" class="summary-list"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="admin_settings">Settings</h2>
+      <div class="setting-row">
+        <span id="setting-results-label"></span>
+        <button id="toggle-unlock" class="primary-btn" type="button"></button>
+      </div>
+      <div class="setting-row">
+        <span id="setting-voting-label"></span>
+        <button id="toggle-voting" class="primary-btn" type="button"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2 data-i18n="admin_votes">Individual votes</h2>
+        <button id="export-csv" class="ghost-btn" type="button" data-i18n="admin_export">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Voter</th>
+              <th>Family</th>
+              <th>Destination</th>
+              <th>Comment</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody id="votes-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="admin_voters">Voters</h2>
+      <form id="add-voter-form" class="add-voter-grid">
+        <input id="new-family"  type="text"      data-i18n-ph="admin_family_ph" placeholder="Family label" required />
+        <input id="new-voter"   type="text"      data-i18n-ph="admin_voter_ph"  placeholder="Voter label"  required />
+        <input id="new-pw"      type="text"      data-i18n-ph="admin_pw_ph"     placeholder="Password"     required />
+        <input id="new-code"    type="text"      data-i18n-ph="admin_code_ph"   placeholder="Code (optional)" />
+        <button type="submit" class="primary-btn" data-i18n="admin_generate">Generate</button>
+      </form>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Family</th>
+              <th>Voter</th>
+              <th>Code</th>
+              <th>Password</th>
+              <th>Voted?</th>
+              <th>Link</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="voters-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/destinations.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
